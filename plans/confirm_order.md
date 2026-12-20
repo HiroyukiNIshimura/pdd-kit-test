@@ -40,6 +40,7 @@ It does not parse ISO 8601 text or perform DB writes.
 - **DB effects:** The I/O shell commits or rolls back all writes in one transaction.
 - **Answer:** Matches my intent. [Chat link](pdd-chat:pk99a9ef37?at=2026-12-20T07%3A53%3A00.931Z&copilot=5d11f5cf-eb90-477f-9ff1-934e6106ac83)
 - **Proof approval:** The engineer explicitly approved this plan for proof.
+- **Revised proof approval:** The engineer approved the timezone-required revised plan for proof.
 
 # Entrypoints
 
