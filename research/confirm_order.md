@@ -22,6 +22,11 @@ truncation, and coupon acceptance. A separate I/O shell supplies DB facts and pe
 - The approved Lean targets pass with `lake --wfail build ConfirmOrder ConfirmOrderTest`.
 - The public TypeScript tests pass with `npm test -- --test-reporter=spec`.
 - TypeScript passes `npm run typecheck`.
+- Round 9 passed both independent adversaries.
+- `lake --wfail build ConfirmOrder ConfirmOrderTest` passed with 13 jobs.
+- `npm test -- --test-reporter=spec` passed 13 tests.
+- `npm run typecheck` passed.
+- No `sorry`, `admit`, or `axiom` matches were found in the scoped Lean modules.
 - The existing LemmaScript probe refuses classes, regex constants, async, and throws.
 
 ## Assumptions
