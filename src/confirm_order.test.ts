@@ -338,3 +338,11 @@ test("reads plain input fields before validation", async () => {
   assert.deepEqual(result, { final_amount: 5500, earned_points: 55 });
   assert.equal(db.orders[0].items_total, 5000);
 });
+
+test("rejects null input with ValidationError", async () => {
+  const db = createDatabase();
+  await assert.rejects(
+    confirm_order(null as unknown as ConfirmOrderInput, db.database),
+    ValidationError,
+  );
+});

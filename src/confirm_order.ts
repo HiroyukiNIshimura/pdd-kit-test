@@ -168,6 +168,9 @@ export async function confirm_order(
   input: ConfirmOrderInput,
   database: OrderDatabase,
 ): Promise<ConfirmOrderResult> {
+  if (!input || typeof input !== "object") {
+    throw new ValidationError("Input must be an object");
+  }
   const snapshot = {
     userId: input.user_id,
     itemsTotal: input.items_total,
