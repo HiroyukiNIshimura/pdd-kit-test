@@ -51,7 +51,7 @@ It does not parse ISO 8601 text or perform DB writes.
 <details>
 <summary>Formal spec</summary>
 
-[ConfirmOrder/Basic.lean:87-130](https://github.com/HiroyukiNIshimura/pdd-kit-test/blob/bc055adacfd431827e4e3dcc19daa80cd478da91/ConfirmOrder/Basic.lean#L87-L130)
+[ConfirmOrder/Basic.lean:87-130](https://github.com/HiroyukiNIshimura/pdd-kit-test/blob/3f9523c0e14b33f6d6c52463462a33d353540c28/ConfirmOrder/Basic.lean#L87-L130)
 
 ```lean
 -- proposed
@@ -81,7 +81,7 @@ flowchart LR
 
 **Formal spec**
 
-[ConfirmOrder/Basic.lean:52-53](https://github.com/HiroyukiNIshimura/pdd-kit-test/blob/bc055adacfd431827e4e3dcc19daa80cd478da91/ConfirmOrder/Basic.lean#L52-L53)
+[ConfirmOrder/Basic.lean:52-53](https://github.com/HiroyukiNIshimura/pdd-kit-test/blob/3f9523c0e14b33f6d6c52463462a33d353540c28/ConfirmOrder/Basic.lean#L52-L53)
 
 ```lean
 -- proposed
@@ -133,7 +133,7 @@ flowchart LR
 
 **Formal spec**
 
-[ConfirmOrder/Basic.lean:55-56](https://github.com/HiroyukiNIshimura/pdd-kit-test/blob/bc055adacfd431827e4e3dcc19daa80cd478da91/ConfirmOrder/Basic.lean#L55-L56)
+[ConfirmOrder/Basic.lean:55-56](https://github.com/HiroyukiNIshimura/pdd-kit-test/blob/3f9523c0e14b33f6d6c52463462a33d353540c28/ConfirmOrder/Basic.lean#L55-L56)
 
 ```lean
 -- proposed
@@ -175,7 +175,7 @@ flowchart LR
 
 **Formal spec**
 
-[ConfirmOrder/Basic.lean:58-71](https://github.com/HiroyukiNIshimura/pdd-kit-test/blob/bc055adacfd431827e4e3dcc19daa80cd478da91/ConfirmOrder/Basic.lean#L58-L71)
+[ConfirmOrder/Basic.lean:58-71](https://github.com/HiroyukiNIshimura/pdd-kit-test/blob/3f9523c0e14b33f6d6c52463462a33d353540c28/ConfirmOrder/Basic.lean#L58-L71)
 
 ```lean
 -- proposed
@@ -217,7 +217,7 @@ flowchart LR
 
 **Formal spec**
 
-[ConfirmOrder/Basic.lean:73-74](https://github.com/HiroyukiNIshimura/pdd-kit-test/blob/bc055adacfd431827e4e3dcc19daa80cd478da91/ConfirmOrder/Basic.lean#L73-L74)
+[ConfirmOrder/Basic.lean:73-74](https://github.com/HiroyukiNIshimura/pdd-kit-test/blob/3f9523c0e14b33f6d6c52463462a33d353540c28/ConfirmOrder/Basic.lean#L73-L74)
 
 ```lean
 -- proposed
@@ -259,7 +259,7 @@ flowchart LR
 
 **Formal spec**
 
-[ConfirmOrder/Basic.lean:76-85](https://github.com/HiroyukiNIshimura/pdd-kit-test/blob/bc055adacfd431827e4e3dcc19daa80cd478da91/ConfirmOrder/Basic.lean#L76-L85)
+[ConfirmOrder/Basic.lean:76-85](https://github.com/HiroyukiNIshimura/pdd-kit-test/blob/3f9523c0e14b33f6d6c52463462a33d353540c28/ConfirmOrder/Basic.lean#L76-L85)
 
 ```lean
 -- proposed
