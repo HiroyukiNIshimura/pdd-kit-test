@@ -168,13 +168,18 @@ export async function confirm_order(
   input: ConfirmOrderInput,
   database: OrderDatabase,
 ): Promise<ConfirmOrderResult> {
-  validateInput(input);
   const snapshot = {
     userId: input.user_id,
     itemsTotal: input.items_total,
     couponCode: input.coupon_code ?? null,
     orderedAt: input.ordered_at,
   };
+  validateInput({
+    user_id: snapshot.userId,
+    items_total: snapshot.itemsTotal,
+    coupon_code: snapshot.couponCode,
+    ordered_at: snapshot.orderedAt,
+  });
 
   try {
     return await database.transaction(async (tx) => {

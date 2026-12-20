@@ -6,6 +6,7 @@ import {
   InvalidCouponError,
   NotFound,
   ValidationError,
+  type ConfirmOrderInput,
   type Coupon,
   type OrderDatabase,
   type OrderRecord,
@@ -311,4 +312,29 @@ test("snapshots input before asynchronous database work", async () => {
   assert.deepEqual(result, { final_amount: 5500, earned_points: 55 });
   assert.equal(db.orders[0].items_total, 5000);
   assert.equal(db.orders[0].user_id, "user123");
+});
+
+test("reads plain input fields before validation", async () => {
+  let readCount = 0;
+  const accessorInput = {
+    get user_id() {
+      return "user123";
+    },
+    get items_total() {
+      readCount += 1;
+      return readCount === 1 ? 5000 : 0;
+    },
+    get coupon_code() {
+      return null;
+    },
+    get ordered_at() {
+      return input.ordered_at;
+    },
+  } satisfies ConfirmOrderInput;
+  const db = createDatabase();
+
+  const result = await confirm_order(accessorInput, db.database);
+
+  assert.deepEqual(result, { final_amount: 5500, earned_points: 55 });
+  assert.equal(db.orders[0].items_total, 5000);
 });
