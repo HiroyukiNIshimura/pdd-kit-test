@@ -55,7 +55,17 @@ function createDatabase(options: {
   return {
     database: {
       async transaction(work) {
-        return work(tx);
+        const orderCount = orders.length;
+        const pointCount = pointAwards.length;
+        const couponUseCount = couponUses;
+        try {
+          return await work(tx);
+        } catch (error) {
+          orders.length = orderCount;
+          pointAwards.length = pointCount;
+          couponUses = couponUseCount;
+          throw error;
+        }
       },
     },
     orders,
@@ -122,6 +132,14 @@ test("rejects malformed inputs before opening a transaction", async () => {
     confirm_order({ ...input, items_total: 0 }, database),
     ValidationError,
   );
+  await assert.rejects(
+    confirm_order({ ...input, ordered_at: "not-an-iso-date" }, database),
+    ValidationError,
+  );
+  await assert.rejects(
+    confirm_order({ ...input, coupon_code: "bad" }, database),
+    ValidationError,
+  );
   assert.equal(transactionStarted, false);
 });
 
@@ -173,9 +191,30 @@ test("rejects expired, below-minimum, and concurrently claimed coupons", async (
 });
 
 test("wraps persistence failures in DatabaseError", async () => {
+  const db = createDatabase({ failOnSave: true });
   await assert.rejects(
-    confirm_order(input, createDatabase({ failOnSave: true }).database),
+    confirm_order(input, db.database),
     (error: unknown) =>
       error instanceof DatabaseError && error.cause instanceof Error,
   );
+  assert.equal(db.orders.length, 0);
+  assert.equal(db.pointAwards.length, 0);
+  assert.equal(db.couponUses, 0);
+});
+
+test("rolls back coupon use and points when save fails", async () => {
+  const db = createDatabase({
+    failOnSave: true,
+    coupon: {
+      expires_at: "2026-12-31T23:59:59Z",
+      discount: { type: "fixed", amount: 1000 },
+    },
+  });
+  await assert.rejects(
+    confirm_order({ ...input, coupon_code: "SAVE2026" }, db.database),
+    DatabaseError,
+  );
+  assert.equal(db.orders.length, 0);
+  assert.equal(db.pointAwards.length, 0);
+  assert.equal(db.couponUses, 0);
 });
