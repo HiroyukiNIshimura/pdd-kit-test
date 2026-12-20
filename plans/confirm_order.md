@@ -32,7 +32,7 @@ It does not parse ISO 8601 text or perform DB writes.
 
 ## Decisions
 
-- **ISO timestamps:** The core uses integer timestamps; the I/O shell parses ISO 8601 text.
+- **ISO timestamps:** The core uses signed integer timestamps; the I/O shell parses ISO 8601 text.
 - **Timezone policy:** ISO 8601 text must include `Z` or a numeric offset.
 - **Timestamp precision:** ISO 8601 text allows at most three fractional-second digits.
 - **Implementation scope:** Lean proves the pure core. It does not prove the existing TypeScript shell calls this core.

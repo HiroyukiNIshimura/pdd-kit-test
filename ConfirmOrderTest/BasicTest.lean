@@ -20,6 +20,8 @@ open ConfirmOrder
   | Except.ok r => r.finalAmount == 4950 && r.earnedPoints == 49
   | _ => false)
 
+#guard (couponValid (-62162078400000) 1766217600000 5000 none false)
+
 #guard (match confirmOrderCore
   { userId := "user123", itemsTotal := 500,
     couponCode := some "SAVE2026", orderedAt := 1766217600 }

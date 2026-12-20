@@ -6,7 +6,7 @@ inductive Discount
   deriving Repr, BEq
 
 structure Coupon where
-  expiresAt : Nat
+  expiresAt : Int
   discount : Discount
   minOrderAmount : Option Nat := none
   deriving Repr, BEq
@@ -15,7 +15,7 @@ structure OrderInput where
   userId : String
   itemsTotal : Nat
   couponCode : Option String := none
-  orderedAt : Nat
+  orderedAt : Int
   deriving Repr, BEq
 
 structure ConfirmedOrder where
@@ -74,7 +74,7 @@ def earnedPoints (finalAmount : Nat) : Nat :=
   finalAmount / 100
 
 def couponValid
-    (orderedAt expiresAt : Nat)
+    (orderedAt expiresAt : Int)
     (itemsTotal : Nat)
     (minOrderAmount : Option Nat)
     (couponUsed : Bool) : Bool :=
