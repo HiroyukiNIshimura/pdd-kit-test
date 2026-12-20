@@ -71,6 +71,30 @@ open ConfirmOrder
   | _ => false)
 
 #guard (match confirmOrderCore
+  { userId := "user123", itemsTotal := 1, orderedAt := 1766217600 }
+  true none false with
+  | Except.ok r => r.finalAmount == 1 && r.earnedPoints == 0
+  | _ => false)
+
+#guard (match confirmOrderCore
+  { userId := "user123", itemsTotal := 10000001, orderedAt := 1766217600 }
+  true none false with
+  | Except.error ConfirmError.validation => true
+  | _ => false)
+
+#guard (match confirmOrderCore
+  { userId := "user123", itemsTotal := 5000,
+    couponCode := some "SAVE2026", orderedAt := 1766217600 }
+  true
+  (some {
+    expiresAt := 1766217600
+    discount := Discount.fixed 1000
+  })
+  false with
+  | Except.ok r => r.finalAmount == 4400 && r.earnedPoints == 44
+  | _ => false)
+
+#guard (match confirmOrderCore
   { userId := "user123", itemsTotal := 2999,
     couponCode := some "SAVE2026", orderedAt := 1766217600 }
   true

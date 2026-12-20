@@ -155,4 +155,53 @@ theorem earnedPoints_le (finalAmount : Nat) :
   unfold earnedPoints
   exact Nat.div_le_self finalAmount 100
 
+theorem noCoupon_success
+    (itemsTotal : Nat)
+    (hmin : 1 ≤ itemsTotal)
+    (hmax : itemsTotal ≤ 10000000) :
+    confirmOrderCore
+      { userId := "user123"
+        itemsTotal := itemsTotal
+        orderedAt := 0 }
+      true none false =
+    Except.ok {
+      finalAmount := itemsTotal + taxAmount itemsTotal
+      earnedPoints := earnedPoints (itemsTotal + taxAmount itemsTotal)
+    } := by
+  have hu : validUserId "user123" = true := by decide
+  have hi : validInput itemsTotal = true := by
+    simp [validInput]
+    exact ⟨hmin, hmax⟩
+  simp [confirmOrderCore, hu, hi]
+
+theorem fixedCoupon_success
+    (itemsTotal discountAmountFixed : Nat)
+    (hmin : 1 ≤ itemsTotal)
+    (hmax : itemsTotal ≤ 10000000) :
+    confirmOrderCore
+      { userId := "user123"
+        itemsTotal := itemsTotal
+        couponCode := some "SAVE2026"
+        orderedAt := 0 }
+      true
+      (some {
+        expiresAt := 0
+        discount := Discount.fixed discountAmountFixed
+      })
+      false =
+    let taxableAmount := itemsTotal - fixedDiscount itemsTotal discountAmountFixed
+    let finalAmount := taxableAmount + taxAmount taxableAmount
+    Except.ok {
+      finalAmount := finalAmount
+      earnedPoints := earnedPoints finalAmount
+    } := by
+  have hu : validUserId "user123" = true := by decide
+  have hc : validCouponCode "SAVE2026" = true := by decide
+  have hi : validInput itemsTotal = true := by
+    simp [validInput]
+    exact ⟨hmin, hmax⟩
+  have hv : couponValid 0 0 itemsTotal none false = true := by
+    simp [couponValid]
+  simp [confirmOrderCore, hu, hc, hi, hv, discountAmount]
+
 end ConfirmOrder
