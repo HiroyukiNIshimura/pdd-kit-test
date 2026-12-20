@@ -1,0 +1,181 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  confirm_order,
+  DatabaseError,
+  InvalidCouponError,
+  NotFound,
+  ValidationError,
+  type Coupon,
+  type OrderDatabase,
+  type OrderRecord,
+  type OrderTransaction,
+} from "./confirm_order.ts";
+
+const input = {
+  user_id: "user123",
+  items_total: 5000,
+  ordered_at: "2026-12-20T12:00:00Z",
+};
+
+function createDatabase(options: {
+  coupon?: Coupon | null;
+  userExists?: boolean;
+  couponUsed?: boolean;
+  failOnSave?: boolean;
+} = {}): {
+  database: OrderDatabase;
+  orders: OrderRecord[];
+  pointAwards: number[];
+  couponUses: number;
+} {
+  const orders: OrderRecord[] = [];
+  const pointAwards: number[] = [];
+  let couponUses = 0;
+  const tx: OrderTransaction = {
+    async userExists() {
+      return options.userExists ?? true;
+    },
+    async getCoupon() {
+      return options.coupon ?? null;
+    },
+    async recordCouponUse() {
+      if (options.couponUsed || couponUses > 0) return false;
+      couponUses += 1;
+      return true;
+    },
+    async recordPoints(_userId, points) {
+      pointAwards.push(points);
+    },
+    async saveOrder(order) {
+      if (options.failOnSave) throw new Error("write failed");
+      orders.push(order);
+    },
+  };
+  return {
+    database: {
+      async transaction(work) {
+        return work(tx);
+      },
+    },
+    orders,
+    pointAwards,
+    get couponUses() {
+      return couponUses;
+    },
+  };
+}
+
+test("confirms an order with floor rounding and persists its records", async () => {
+  const coupon: Coupon = {
+    expires_at: "2026-12-31T23:59:59Z",
+    discount: { type: "percentage", percentage: 10 },
+  };
+  const db = createDatabase({ coupon });
+
+  const result = await confirm_order({ ...input, coupon_code: "SAVE2026" }, db.database);
+
+  assert.deepEqual(result, { final_amount: 4950, earned_points: 49 });
+  assert.equal(db.couponUses, 1);
+  assert.deepEqual(db.pointAwards, [49]);
+  assert.deepEqual(db.orders[0], {
+    user_id: "user123",
+    items_total: 5000,
+    discount_amount: 500,
+    final_amount: 4950,
+    coupon_code: "SAVE2026",
+    ordered_at: input.ordered_at,
+  });
+});
+
+test("confirms an order without a coupon", async () => {
+  const db = createDatabase();
+  const result = await confirm_order(input, db.database);
+
+  assert.deepEqual(result, { final_amount: 5500, earned_points: 55 });
+  assert.equal(db.orders[0].coupon_code, null);
+});
+
+test("applies fixed discounts without reducing the order below zero", async () => {
+  const db = createDatabase({
+    coupon: {
+      expires_at: "2026-12-31T23:59:59Z",
+      discount: { type: "fixed", amount: 1000 },
+    },
+  });
+  const result = await confirm_order({ ...input, coupon_code: "SAVE2026" }, db.database);
+
+  assert.deepEqual(result, { final_amount: 4400, earned_points: 44 });
+  assert.equal(db.orders[0].discount_amount, 1000);
+});
+
+test("rejects malformed inputs before opening a transaction", async () => {
+  let transactionStarted = false;
+  const database: OrderDatabase = {
+    async transaction<T>(): Promise<T> {
+      transactionStarted = true;
+      throw new Error("transaction should not start for invalid input");
+    },
+  };
+
+  await assert.rejects(
+    confirm_order({ ...input, items_total: 0 }, database),
+    ValidationError,
+  );
+  assert.equal(transactionStarted, false);
+});
+
+test("rejects missing users and invalid coupons", async () => {
+  await assert.rejects(
+    confirm_order(input, createDatabase({ userExists: false }).database),
+    NotFound,
+  );
+  await assert.rejects(
+    confirm_order({ ...input, coupon_code: "MISSING1" }, createDatabase().database),
+    InvalidCouponError,
+  );
+});
+
+test("rejects expired, below-minimum, and concurrently claimed coupons", async () => {
+  const discount = { type: "fixed", amount: 1000 } as const;
+  await assert.rejects(
+    confirm_order(
+      { ...input, coupon_code: "SAVE2026" },
+      createDatabase({
+        coupon: { expires_at: "2026-12-19T23:59:59Z", discount },
+      }).database,
+    ),
+    InvalidCouponError,
+  );
+  await assert.rejects(
+    confirm_order(
+      { ...input, items_total: 2999, coupon_code: "SAVE2026" },
+      createDatabase({
+        coupon: {
+          expires_at: "2026-12-31T23:59:59Z",
+          discount,
+          min_order_amount: 3000,
+        },
+      }).database,
+    ),
+    InvalidCouponError,
+  );
+  await assert.rejects(
+    confirm_order(
+      { ...input, coupon_code: "SAVE2026" },
+      createDatabase({
+        coupon: { expires_at: "2026-12-31T23:59:59Z", discount },
+        couponUsed: true,
+      }).database,
+    ),
+    InvalidCouponError,
+  );
+});
+
+test("wraps persistence failures in DatabaseError", async () => {
+  await assert.rejects(
+    confirm_order(input, createDatabase({ failOnSave: true }).database),
+    (error: unknown) =>
+      error instanceof DatabaseError && error.cause instanceof Error,
+  );
+});
