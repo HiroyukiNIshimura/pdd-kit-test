@@ -1,4 +1,4 @@
-Status: ready to prove
+Status: draft
 
 # confirm_order Specification
 
@@ -33,6 +33,7 @@ It does not parse ISO 8601 text or perform DB writes.
 ## Decisions
 
 - **ISO timestamps:** The core uses integer timestamps; the I/O shell parses ISO 8601 text.
+- **Timezone policy:** ISO 8601 text must include `Z` or a numeric offset.
 - **Fixed discounts:** The applied discount cannot exceed the item total.
 - **Fractional values:** The core truncates percentage discounts, tax, and points by natural-number division.
 - **Percentage rate:** The core assumes an integer percentage from 0 through 100.

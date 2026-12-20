@@ -74,7 +74,7 @@ export class DatabaseError extends Error {
 const USER_ID_PATTERN = /^[A-Za-z0-9]{1,20}$/;
 const COUPON_CODE_PATTERN = /^[A-Z0-9]{8}$/;
 const ISO_DATETIME_PATTERN =
-  /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(Z|([+-])(\d{2}):(\d{2}))?$/;
+  /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(Z|([+-])(\d{2}):(\d{2}))$/;
 
 function parseIsoDateTime(value: string): number | null {
   const match = ISO_DATETIME_PATTERN.exec(value);
@@ -105,7 +105,11 @@ function parseIsoDateTime(value: string): number | null {
   if (offsetHourText !== undefined) {
     const offsetHour = Number(offsetHourText);
     const offsetMinute = Number(offsetMinuteText);
-    if (offsetHour > 23 || offsetMinute > 59) return null;
+    if (
+      offsetHour > 14 ||
+      (offsetHour === 14 && offsetMinute > 0) ||
+      offsetMinute > 59
+    ) return null;
   }
 
   const timestamp = Date.parse(value);
@@ -144,11 +148,11 @@ function calculateDiscount(coupon: Coupon, itemsTotal: number): number {
     (discount.type === "fixed" &&
       (!Number.isInteger(discount.amount) || discount.amount < 0)) ||
     (discount.type === "percentage" &&
-      (!Number.isFinite(discount.percentage) ||
+      (!Number.isInteger(discount.percentage) ||
         discount.percentage < 0 ||
         discount.percentage > 100))
   ) {
-    throw new DatabaseError("Coupon contains an invalid discount");
+    throw new InvalidCouponError("Coupon contains an invalid discount");
   }
 
   const amount =
@@ -198,8 +202,8 @@ export async function confirm_order(
       }
 
       const taxableAmount = input.items_total - discountAmount;
-      const finalAmount = taxableAmount + Math.floor(taxableAmount * 0.1);
-      const earnedPoints = Math.floor(finalAmount * 0.01);
+      const finalAmount = taxableAmount + Math.floor((taxableAmount * 10) / 100);
+      const earnedPoints = Math.floor(finalAmount / 100);
 
       await tx.recordPoints(input.user_id, earnedPoints, input.ordered_at);
       await tx.saveOrder({

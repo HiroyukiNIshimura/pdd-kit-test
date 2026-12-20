@@ -83,6 +83,12 @@ open ConfirmOrder
   | _ => false)
 
 #guard (match confirmOrderCore
+  { userId := "user123", itemsTotal := 101, orderedAt := 1766217600 }
+  true none false with
+  | Except.ok r => r.finalAmount == 111 && r.earnedPoints == 1
+  | _ => false)
+
+#guard (match confirmOrderCore
   { userId := "user123", itemsTotal := 5000,
     couponCode := some "SAVE2026", orderedAt := 1766217600 }
   true

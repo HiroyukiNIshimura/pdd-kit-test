@@ -106,6 +106,16 @@ test("confirms an order without a coupon", async () => {
   assert.equal(db.orders[0].coupon_code, null);
 });
 
+test("truncates fractional tax and points", async () => {
+  const db = createDatabase();
+  const result = await confirm_order(
+    { ...input, items_total: 101 },
+    db.database,
+  );
+
+  assert.deepEqual(result, { final_amount: 111, earned_points: 1 });
+});
+
 test("applies fixed discounts without reducing the order below zero", async () => {
   const db = createDatabase({
     coupon: {
@@ -117,6 +127,19 @@ test("applies fixed discounts without reducing the order below zero", async () =
 
   assert.deepEqual(result, { final_amount: 4400, earned_points: 44 });
   assert.equal(db.orders[0].discount_amount, 1000);
+
+  const cappedDb = createDatabase({
+    coupon: {
+      expires_at: "2026-12-31T23:59:59Z",
+      discount: { type: "fixed", amount: 1000 },
+    },
+  });
+  const cappedResult = await confirm_order(
+    { ...input, items_total: 500, coupon_code: "SAVE2026" },
+    cappedDb.database,
+  );
+  assert.deepEqual(cappedResult, { final_amount: 0, earned_points: 0 });
+  assert.equal(cappedDb.orders[0].discount_amount, 500);
 });
 
 test("rejects malformed inputs before opening a transaction", async () => {
@@ -137,6 +160,18 @@ test("rejects malformed inputs before opening a transaction", async () => {
     ValidationError,
   );
   await assert.rejects(
+    confirm_order({ ...input, ordered_at: "2026-12-20T12:00:00" }, database),
+    ValidationError,
+  );
+  await assert.rejects(
+    confirm_order({ ...input, ordered_at: "2026-12-20T12:00:00+23:59" }, database),
+    ValidationError,
+  );
+  await assert.rejects(
+    confirm_order({ ...input, ordered_at: "2026-02-29T12:00:00Z" }, database),
+    ValidationError,
+  );
+  await assert.rejects(
     confirm_order({ ...input, coupon_code: "bad" }, database),
     ValidationError,
   );
@@ -150,6 +185,18 @@ test("rejects missing users and invalid coupons", async () => {
   );
   await assert.rejects(
     confirm_order({ ...input, coupon_code: "MISSING1" }, createDatabase().database),
+    InvalidCouponError,
+  );
+  await assert.rejects(
+    confirm_order(
+      { ...input, coupon_code: "SAVE2026" },
+      createDatabase({
+        coupon: {
+          expires_at: "2026-12-31T23:59:59Z",
+          discount: { type: "percentage", percentage: 101 },
+        },
+      }).database,
+    ),
     InvalidCouponError,
   );
 });
