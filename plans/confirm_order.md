@@ -369,6 +369,6 @@ Maps caller text to one integer timestamp.
 
 **DB transaction** *(assumed)*:
 Commits all writes together or rolls every write back.
-→ [the transaction contract](https://github.com/HiroyukiNIshimura/pdd-kit-test/blob/894b7aa1ace3b7b6bf426588fc35800585cd2614/src/confirm_order.ts#L161-L210)
+→ [the transaction contract](https://github.com/HiroyukiNIshimura/pdd-kit-test/blob/49205221ba744427cbd12bb4aa924017fe63ecbc/src/confirm_order.ts#L161-L210)
 
 </details>
