@@ -1,0 +1,9 @@
+name = "ConfirmOrder"
+version = "0.1.0"
+defaultTargets = ["ConfirmOrder", "ConfirmOrderTest"]
+
+[[lean_lib]]
+name = "ConfirmOrder"
+
+[[lean_lib]]
+name = "ConfirmOrderTest"

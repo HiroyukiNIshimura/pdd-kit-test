@@ -1,1 +1,3 @@
 node_modules/
+/.lake/
+lake-manifest.json
