@@ -16,7 +16,12 @@ truncation, and coupon acceptance. A separate I/O shell supplies DB facts and pe
 ## Evidence
 
 - `docs/spec.md` defines the public behavior.
-- `src/confirm_order.test.ts` contains seven existing cases.
+- `src/confirm_order.test.ts` contains the public TypeScript cases, including rollback and invalid ISO cases.
+- Round 3 repair aligned invalid coupon discounts with `InvalidCouponError` and changed tax, points, and
+  percentage calculations to integer division matching the Lean natural-number formulas.
+- The approved Lean targets pass with `lake --wfail build ConfirmOrder ConfirmOrderTest`.
+- The public TypeScript tests pass with `npm test -- --test-reporter=spec`.
+- TypeScript passes `npm run typecheck`.
 - The existing LemmaScript probe refuses classes, regex constants, async, and throws.
 
 ## Assumptions
