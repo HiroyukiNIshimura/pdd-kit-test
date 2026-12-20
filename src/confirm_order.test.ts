@@ -294,3 +294,21 @@ test("rolls back coupon use and points when save fails", async () => {
   assert.equal(db.pointAwards.length, 0);
   assert.equal(db.couponUses, 0);
 });
+
+test("snapshots input before asynchronous database work", async () => {
+  const db = createDatabase();
+  const mutableInput = { ...input };
+  const mutatingDatabase: OrderDatabase = {
+    async transaction<T>(work: (tx: OrderTransaction) => Promise<T>): Promise<T> {
+      mutableInput.items_total = 0;
+      mutableInput.user_id = "changed";
+      return db.database.transaction(work);
+    },
+  };
+
+  const result = await confirm_order(mutableInput, mutatingDatabase);
+
+  assert.deepEqual(result, { final_amount: 5500, earned_points: 55 });
+  assert.equal(db.orders[0].items_total, 5000);
+  assert.equal(db.orders[0].user_id, "user123");
+});

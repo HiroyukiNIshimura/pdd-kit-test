@@ -169,19 +169,25 @@ export async function confirm_order(
   database: OrderDatabase,
 ): Promise<ConfirmOrderResult> {
   validateInput(input);
+  const snapshot = {
+    userId: input.user_id,
+    itemsTotal: input.items_total,
+    couponCode: input.coupon_code ?? null,
+    orderedAt: input.ordered_at,
+  };
 
   try {
     return await database.transaction(async (tx) => {
-      if (!(await tx.userExists(input.user_id))) {
-        throw new NotFound(`User ${input.user_id} does not exist`);
+      if (!(await tx.userExists(snapshot.userId))) {
+        throw new NotFound(`User ${snapshot.userId} does not exist`);
       }
 
       let discountAmount = 0;
-      const couponCode = input.coupon_code ?? null;
+      const couponCode = snapshot.couponCode;
 
       if (couponCode !== null) {
         const coupon = await tx.getCoupon(couponCode);
-        const orderedAt = parseIsoDateTime(input.ordered_at);
+        const orderedAt = parseIsoDateTime(snapshot.orderedAt);
         const expiresAt = coupon && parseIsoDateTime(coupon.expires_at);
 
         if (
@@ -192,29 +198,29 @@ export async function confirm_order(
           (coupon.min_order_amount !== undefined &&
             (!Number.isInteger(coupon.min_order_amount) ||
               coupon.min_order_amount < 0 ||
-              input.items_total < coupon.min_order_amount))
+              snapshot.itemsTotal < coupon.min_order_amount))
         ) {
           throw new InvalidCouponError(`Coupon ${couponCode} is not valid for this order`);
         }
 
-        discountAmount = calculateDiscount(coupon, input.items_total);
-        if (!(await tx.recordCouponUse(input.user_id, couponCode))) {
+        discountAmount = calculateDiscount(coupon, snapshot.itemsTotal);
+        if (!(await tx.recordCouponUse(snapshot.userId, couponCode))) {
           throw new InvalidCouponError(`Coupon ${couponCode} has already been used`);
         }
       }
 
-      const taxableAmount = input.items_total - discountAmount;
+      const taxableAmount = snapshot.itemsTotal - discountAmount;
       const finalAmount = taxableAmount + Math.floor((taxableAmount * 10) / 100);
       const earnedPoints = Math.floor(finalAmount / 100);
 
-      await tx.recordPoints(input.user_id, earnedPoints, input.ordered_at);
+      await tx.recordPoints(snapshot.userId, earnedPoints, snapshot.orderedAt);
       await tx.saveOrder({
-        user_id: input.user_id,
-        items_total: input.items_total,
+        user_id: snapshot.userId,
+        items_total: snapshot.itemsTotal,
         discount_amount: discountAmount,
         final_amount: finalAmount,
         coupon_code: couponCode,
-        ordered_at: input.ordered_at,
+        ordered_at: snapshot.orderedAt,
       });
 
       return { final_amount: finalAmount, earned_points: earnedPoints };
