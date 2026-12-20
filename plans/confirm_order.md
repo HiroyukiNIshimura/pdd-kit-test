@@ -50,7 +50,7 @@ It does not parse ISO 8601 text or perform DB writes.
 <details>
 <summary>Formal spec</summary>
 
-[ConfirmOrder/Basic.lean](../ConfirmOrder/Basic.lean)
+[ConfirmOrder/Basic.lean:87-130](https://github.com/HiroyukiNIshimura/pdd-kit-test/blob/af1e89002ca4959b2914cc98c994491a060a0935/ConfirmOrder/Basic.lean#L87-L130)
 
 ```lean
 -- proposed
@@ -80,7 +80,7 @@ flowchart LR
 
 **Formal spec**
 
-[ConfirmOrder/Basic.lean](../ConfirmOrder/Basic.lean)
+[ConfirmOrder/Basic.lean:52-53](https://github.com/HiroyukiNIshimura/pdd-kit-test/blob/af1e89002ca4959b2914cc98c994491a060a0935/ConfirmOrder/Basic.lean#L52-L53)
 
 ```lean
 -- proposed
@@ -132,7 +132,7 @@ flowchart LR
 
 **Formal spec**
 
-[ConfirmOrder/Basic.lean](../ConfirmOrder/Basic.lean)
+[ConfirmOrder/Basic.lean:55-56](https://github.com/HiroyukiNIshimura/pdd-kit-test/blob/af1e89002ca4959b2914cc98c994491a060a0935/ConfirmOrder/Basic.lean#L55-L56)
 
 ```lean
 -- proposed
@@ -174,7 +174,7 @@ flowchart LR
 
 **Formal spec**
 
-[ConfirmOrder/Basic.lean](../ConfirmOrder/Basic.lean)
+[ConfirmOrder/Basic.lean:58-71](https://github.com/HiroyukiNIshimura/pdd-kit-test/blob/af1e89002ca4959b2914cc98c994491a060a0935/ConfirmOrder/Basic.lean#L58-L71)
 
 ```lean
 -- proposed
@@ -216,7 +216,7 @@ flowchart LR
 
 **Formal spec**
 
-[ConfirmOrder/Basic.lean](../ConfirmOrder/Basic.lean)
+[ConfirmOrder/Basic.lean:73-74](https://github.com/HiroyukiNIshimura/pdd-kit-test/blob/af1e89002ca4959b2914cc98c994491a060a0935/ConfirmOrder/Basic.lean#L73-L74)
 
 ```lean
 -- proposed
@@ -258,7 +258,7 @@ flowchart LR
 
 **Formal spec**
 
-[ConfirmOrder/Basic.lean](../ConfirmOrder/Basic.lean)
+[ConfirmOrder/Basic.lean:76-85](https://github.com/HiroyukiNIshimura/pdd-kit-test/blob/af1e89002ca4959b2914cc98c994491a060a0935/ConfirmOrder/Basic.lean#L76-L85)
 
 ```lean
 -- proposed
@@ -359,10 +359,10 @@ Coupon missing, expired, already used, or below its minimum.
 
 **ISO 8601 parser** *(assumed)*:
 Maps caller text to one integer timestamp.
-→ [the parser contract](../docs/spec.md)
+→ [the parser contract](https://github.com/HiroyukiNIshimura/pdd-kit-test/blob/af1e89002ca4959b2914cc98c994491a060a0935/docs/spec.md#L9-L30)
 
 **DB transaction** *(assumed)*:
 Commits all writes together or rolls every write back.
-→ [the transaction contract](../src/confirm_order.ts)
+→ [the transaction contract](https://github.com/HiroyukiNIshimura/pdd-kit-test/blob/af1e89002ca4959b2914cc98c994491a060a0935/src/confirm_order.ts#L161-L210)
 
 </details>
