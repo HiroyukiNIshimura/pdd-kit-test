@@ -164,6 +164,10 @@ test("rejects malformed inputs before opening a transaction", async () => {
     ValidationError,
   );
   await assert.rejects(
+    confirm_order({ ...input, ordered_at: "2026-12-20T12:00:00.0001Z" }, database),
+    ValidationError,
+  );
+  await assert.rejects(
     confirm_order({ ...input, ordered_at: "2026-12-20T12:00:00+23:59" }, database),
     ValidationError,
   );
@@ -176,6 +180,31 @@ test("rejects malformed inputs before opening a transaction", async () => {
     ValidationError,
   );
   assert.equal(transactionStarted, false);
+});
+
+test("accepts ISO 8601 year zero and numeric offsets", async () => {
+  const db = createDatabase({
+    coupon: {
+      expires_at: "2026-12-20T12:00:00Z",
+      discount: { type: "fixed", amount: 1000 },
+    },
+  });
+  const result = await confirm_order(
+    {
+      ...input,
+      ordered_at: "2026-12-20T14:00:00+02:00",
+      coupon_code: "SAVE2026",
+    },
+    db.database,
+  );
+  assert.deepEqual(result, { final_amount: 4400, earned_points: 44 });
+
+  const yearZeroDb = createDatabase();
+  const yearZeroResult = await confirm_order(
+    { ...input, ordered_at: "0000-02-29T12:00:00Z" },
+    yearZeroDb.database,
+  );
+  assert.deepEqual(yearZeroResult, { final_amount: 5500, earned_points: 55 });
 });
 
 test("rejects missing users and invalid coupons", async () => {

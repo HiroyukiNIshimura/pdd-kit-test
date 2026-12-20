@@ -34,6 +34,8 @@ It does not parse ISO 8601 text or perform DB writes.
 
 - **ISO timestamps:** The core uses integer timestamps; the I/O shell parses ISO 8601 text.
 - **Timezone policy:** ISO 8601 text must include `Z` or a numeric offset.
+- **Timestamp precision:** ISO 8601 text allows at most three fractional-second digits.
+- **Implementation scope:** Lean proves the pure core. It does not prove the existing TypeScript shell calls this core.
 - **Fixed discounts:** The applied discount cannot exceed the item total.
 - **Fractional values:** The core truncates percentage discounts, tax, and points by natural-number division.
 - **Percentage rate:** The core assumes an integer percentage from 0 through 100.

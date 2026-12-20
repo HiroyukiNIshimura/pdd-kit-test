@@ -74,7 +74,7 @@ export class DatabaseError extends Error {
 const USER_ID_PATTERN = /^[A-Za-z0-9]{1,20}$/;
 const COUPON_CODE_PATTERN = /^[A-Z0-9]{8}$/;
 const ISO_DATETIME_PATTERN =
-  /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(Z|([+-])(\d{2}):(\d{2}))$/;
+  /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,3})?(Z|([+-])(\d{2}):(\d{2}))$/;
 
 function parseIsoDateTime(value: string): number | null {
   const match = ISO_DATETIME_PATTERN.exec(value);
@@ -88,7 +88,9 @@ function parseIsoDateTime(value: string): number | null {
   const hour = Number(hourText);
   const minute = Number(minuteText);
   const second = Number(secondText);
-  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const leapYear = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const monthLengths = [31, leapYear ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  const daysInMonth = monthLengths[month - 1];
 
   if (
     month < 1 ||

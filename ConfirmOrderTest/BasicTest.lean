@@ -93,6 +93,18 @@ open ConfirmOrder
     couponCode := some "SAVE2026", orderedAt := 1766217600 }
   true
   (some {
+    expiresAt := 1767225600
+    discount := Discount.percentage 10
+  })
+  false with
+  | Except.ok r => r.finalAmount == 4950 && r.earnedPoints == 49
+  | _ => false)
+
+#guard (match confirmOrderCore
+  { userId := "user123", itemsTotal := 5000,
+    couponCode := some "SAVE2026", orderedAt := 1766217600 }
+  true
+  (some {
     expiresAt := 1766217600
     discount := Discount.fixed 1000
   })

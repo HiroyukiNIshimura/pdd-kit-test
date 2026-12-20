@@ -204,4 +204,35 @@ theorem fixedCoupon_success
     simp [couponValid]
   simp [confirmOrderCore, hu, hc, hi, hv, discountAmount]
 
+theorem percentageCoupon_success
+    (itemsTotal percentage : Nat)
+    (hmin : 1 ≤ itemsTotal)
+    (hmax : itemsTotal ≤ 10000000)
+    (hpercentage : percentage ≤ 100) :
+    confirmOrderCore
+      { userId := "user123"
+        itemsTotal := itemsTotal
+        couponCode := some "SAVE2026"
+        orderedAt := 0 }
+      true
+      (some {
+        expiresAt := 0
+        discount := Discount.percentage percentage
+      })
+      false =
+    let taxableAmount := itemsTotal - percentageDiscount itemsTotal percentage
+    let finalAmount := taxableAmount + taxAmount taxableAmount
+    Except.ok {
+      finalAmount := finalAmount
+      earnedPoints := earnedPoints finalAmount
+    } := by
+  have hu : validUserId "user123" = true := by decide
+  have hc : validCouponCode "SAVE2026" = true := by decide
+  have hi : validInput itemsTotal = true := by
+    simp [validInput]
+    exact ⟨hmin, hmax⟩
+  have hv : couponValid 0 0 itemsTotal none false = true := by
+    simp [couponValid]
+  simp [confirmOrderCore, hu, hc, hi, hv, discountAmount, hpercentage]
+
 end ConfirmOrder
