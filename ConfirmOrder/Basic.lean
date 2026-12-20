@@ -120,7 +120,7 @@ def confirmOrderCore
             Except.error ConfirmError.invalidCoupon
           else
             match discountAmount input.itemsTotal coupon.discount with
-            | none => Except.error ConfirmError.database
+            | none => Except.error ConfirmError.invalidCoupon
             | some discount =>
               let taxableAmount := input.itemsTotal - discount
               let finalAmount := taxableAmount + taxAmount taxableAmount
